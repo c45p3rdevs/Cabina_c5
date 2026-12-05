@@ -31,7 +31,6 @@
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x pan-y pinch-zoom;
         }
-        /* Scrollbar sutil en modal y lista */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -40,9 +39,76 @@
             background: #cbd5e1;
             border-radius: 9999px;
         }
+
+        /* Animaciones del Loader C5i */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        @keyframes pulseCore {
+            0%, 100% { transform: scale(0.95); opacity: 0.85; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+        @keyframes shimmerBar {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(250%); }
+        }
+        .loader-ring-outer {
+            animation: spinSlow 3.2s linear infinite;
+        }
+        .loader-ring-inner {
+            animation: spinReverse 2s linear infinite;
+        }
+        .loader-core {
+            animation: pulseCore 1.6s ease-in-out infinite;
+        }
+        .loader-shimmer {
+            animation: shimmerBar 1.4s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans h-[100dvh] flex flex-col overflow-hidden">
+
+    <!-- LOADER C5i / SEGURITECH -->
+    <div id="app-loader" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-950 via-[#002855] to-slate-900 flex flex-col items-center justify-center px-6 text-white transition-opacity duration-500">
+        <div class="relative w-32 h-32 flex items-center justify-center mb-6">
+            <!-- Halo exterior -->
+            <div class="absolute inset-0 rounded-full border-2 border-dashed border-sky-400/30 loader-ring-outer"></div>
+            <!-- Arco giratorio azul/rojo -->
+            <div class="absolute inset-1.5 rounded-full border-[3px] border-transparent border-t-sky-400 border-r-red-500 loader-ring-outer"></div>
+            <!-- Anillo interno inverso -->
+            <div class="absolute inset-5 rounded-full border-2 border-transparent border-b-emerald-400 border-l-sky-300/70 loader-ring-inner"></div>
+            <!-- Núcleo con emblema -->
+            <div class="w-16 h-16 rounded-2xl bg-slate-900/90 border border-sky-400/40 shadow-[0_0_28px_rgba(56,189,248,0.35)] flex flex-col items-center justify-center loader-core">
+                <i class="fas fa-satellite-dish text-sky-400 text-xl mb-0.5"></i>
+                <span class="text-[10px] font-black tracking-widest text-white">C5i</span>
+            </div>
+        </div>
+
+        <div class="text-center max-w-xs w-full space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-[0.25em] text-sky-400">
+                SeguriTech · Sala C5i
+            </div>
+            <h2 id="loader-status-text" class="text-sm font-semibold text-slate-100">
+                Inicializando croquis de 141 puestos...
+            </h2>
+
+            <!-- Barra de progreso -->
+            <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700/80 mt-3 relative">
+                <div id="loader-progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-emerald-400 to-sky-400 transition-all duration-300 ease-out" style="width: 15%;"></div>
+                <div class="absolute inset-y-0 w-1/3 bg-white/30 blur-xs loader-shimmer"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-1">
+                <span>MODULO INVENTARIO</span>
+                <span id="loader-percent" class="text-emerald-400 font-bold">15%</span>
+            </div>
+        </div>
+    </div>
 
     <!-- ENCABEZADO RESPONSIVO CON LOGO -->
     <header class="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 flex items-center justify-between shadow-sm z-30 shrink-0">
@@ -200,12 +266,12 @@
                  onmouseenter="cancelHideTooltip()"
                  onmouseleave="scheduleHideTooltip()"
                  class="hidden fixed z-40 w-72 bg-slate-900/95 backdrop-blur-md text-white rounded-xl shadow-2xl border border-slate-700 p-3.5 text-xs transition-opacity duration-150">
-                <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
-                    <div>
+                <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2 gap-1.5">
+                    <div class="min-w-0 truncate">
                         <span id="tt-badge" class="inline-block bg-blue-600 text-white font-bold px-2 py-0.5 rounded text-[11px] mr-1.5">#01</span>
                         <span id="tt-area" class="font-semibold text-slate-200">Área</span>
                     </div>
-                    <span id="tt-completion" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-slate-700">0/6</span>
+                    <span id="tt-completion" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-slate-700 shrink-0">0/6</span>
                 </div>
 
                 <div id="tt-rows" class="space-y-1.5 font-mono text-[11px] mb-3">
@@ -282,7 +348,7 @@
         </button>
     </nav>
 
-    <!-- MODAL RESPONSIVO PARA CAPTURAR / VER EQUIPOS DEL PUESTO -->
+    <!-- MODAL RESPONSIVO PARA CAPTURAR / VER EQUIPOS Y ÁREA DEL PUESTO -->
     <div id="cpu-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50">
         <div class="bg-white rounded-t-2xl sm:rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden">
             <!-- Encabezado Modal -->
@@ -302,6 +368,23 @@
             <!-- Formulario -->
             <form id="serial-form" onsubmit="saveStationData(event, false)" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
                 
+                <!-- Bloque Área del Puesto -->
+                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="station-area-input" class="text-xs font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-map-pin text-blue-600"></i> Área del Puesto
+                        </label>
+                        <button type="button" id="restore-area-btn" onclick="restoreDefaultArea()" class="hidden text-[11px] text-blue-700 hover:underline font-medium">
+                            <i class="fas fa-undo mr-0.5"></i> Restaurar original
+                        </button>
+                    </div>
+                    <input type="text" id="station-area-input" list="areas-datalist" autocomplete="off"
+                        placeholder="Escribe o selecciona el área..."
+                        oninput="document.getElementById('modal-area-title').textContent = this.value.trim() || 'Sin área'"
+                        class="w-full px-3 py-2 text-sm font-semibold text-slate-800 bg-white border border-blue-300 rounded-lg focus:outline-none focus:border-blue-600">
+                    <datalist id="areas-datalist"></datalist>
+                </div>
+
                 <!-- Bloque CPU + IP -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
                     <div class="flex items-center justify-between">
@@ -309,7 +392,7 @@
                             <i class="fas fa-desktop text-blue-600"></i> CPU y Red
                         </span>
                         <button type="button" onclick="clearStationFields()" class="text-[11px] text-red-500 hover:underline font-medium">
-                            <i class="fas fa-eraser mr-0.5"></i> Vaciar campos
+                            <i class="fas fa-eraser mr-0.5"></i> Vaciar equipos
                         </button>
                     </div>
 
@@ -501,10 +584,29 @@
         ];
 
         // =========================================================================
-        // 2. ESTADO, NORMALIZACIÓN DE DATOS, ZOOM Y NAVEGACIÓN
+        // 2. LOADER, ESTADO, NORMALIZACIÓN DE DATOS, ÁREAS, ZOOM Y NAVEGACIÓN
         // =========================================================================
         const STORAGE_KEY = 'seguritech_c5i_station_inventory_v2';
+        const AREAS_STORAGE_KEY = 'seguritech_c5i_custom_areas_v1';
         const LEGACY_STORAGE_KEY = 'seguritech_c5i_cpu_serials';
+
+        function setLoaderProgress(percent, text) {
+            const bar = document.getElementById('loader-progress-bar');
+            const pct = document.getElementById('loader-percent');
+            const status = document.getElementById('loader-status-text');
+            if (bar) bar.style.width = `${percent}%`;
+            if (pct) pct.textContent = `${percent}%`;
+            if (status && text) status.textContent = text;
+        }
+
+        function dismissLoader() {
+            const loader = document.getElementById('app-loader');
+            if (!loader) return;
+            loader.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                loader.remove();
+            }, 520);
+        }
 
         function emptyStation() {
             return {
@@ -519,7 +621,6 @@
 
         function normalizeStation(raw) {
             if (!raw) return emptyStation();
-            // Compatibilidad si venía un string antiguo de serie CPU
             if (typeof raw === "string") {
                 return { ...emptyStation(), cpuSerial: raw.trim().toUpperCase() };
             }
@@ -558,6 +659,25 @@
             return cleanMap;
         }
 
+        function loadCustomAreas() {
+            try {
+                const raw = localStorage.getItem(AREAS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function getEffectiveArea(id) {
+            const key = String(id);
+            if (customAreas[key] && customAreas[key].trim() !== "") {
+                return customAreas[key].trim();
+            }
+            const pos = positionsData.find(p => p.id === Number(id));
+            return pos ? pos.area : "";
+        }
+
         function hasAnyStationData(st) {
             return Boolean(
                 st.cpuSerial || st.cpuIp || st.monitor1Serial ||
@@ -576,26 +696,60 @@
             return count;
         }
 
-        function persistStations() {
+        function persistAll() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(stationsData));
+            localStorage.setItem(AREAS_STORAGE_KEY, JSON.stringify(customAreas));
         }
 
-        let stationsData = loadStations();
-        persistStations();
-
+        let stationsData = {};
+        let customAreas = {};
         let currentEditingId = null;
         let currentTooltipId = null;
         let tooltipHideTimer = null;
         let currentZoom = 1;
 
+        function populateAreasDatalist() {
+            const datalist = document.getElementById('areas-datalist');
+            if (!datalist) return;
+            const uniqueAreas = new Set();
+            positionsData.forEach(p => {
+                uniqueAreas.add(p.area);
+                const eff = getEffectiveArea(p.id);
+                if (eff) uniqueAreas.add(eff);
+            });
+            datalist.innerHTML = Array.from(uniqueAreas)
+                .sort((a, b) => a.localeCompare(b, 'es'))
+                .map(area => `<option value="${area.replace(/"/g, '&quot;')}"></option>`)
+                .join('');
+        }
+
         function initApp() {
+            setLoaderProgress(35, "Cargando inventario y áreas...");
+            stationsData = loadStations();
+            customAreas = loadCustomAreas();
+            persistAll();
+
             if (window.innerWidth < 768) {
                 currentZoom = Math.max(0.55, (window.innerWidth - 24) / 1120);
                 applyZoom();
             }
-            renderMapNodes();
-            renderSidebarList();
-            updateCounters();
+
+            setTimeout(() => {
+                setLoaderProgress(65, "Trazando 141 nodos en croquis...");
+                populateAreasDatalist();
+                renderMapNodes();
+            }, 140);
+
+            setTimeout(() => {
+                setLoaderProgress(90, "Sincronizando directorio...");
+                renderSidebarList();
+                updateCounters();
+            }, 280);
+
+            setTimeout(() => {
+                setLoaderProgress(100, "Sistema C5i listo");
+                dismissLoader();
+            }, 440);
         }
 
         function changeZoom(delta) {
@@ -672,18 +826,19 @@
             currentTooltipId = id;
             const st = normalizeStation(stationsData[String(id)]);
             const filled = getFilledCount(st);
+            const areaName = getEffectiveArea(id);
 
             const tooltip = document.getElementById('interactive-tooltip');
             document.getElementById('tt-badge').textContent = `#${String(id).padStart(2, '0')}`;
-            document.getElementById('tt-area').textContent = pos.area;
+            document.getElementById('tt-area').textContent = areaName;
 
             const compEl = document.getElementById('tt-completion');
             compEl.textContent = `${filled}/6 equipos`;
             compEl.className = filled === 6
-                ? "text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-700"
+                ? "text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-700 shrink-0"
                 : filled > 0
-                    ? "text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700"
-                    : "text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700";
+                    ? "text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700 shrink-0"
+                    : "text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
 
             const rows = [
                 { label: "CPU", val: st.cpuSerial, icon: "fa-desktop" },
@@ -707,9 +862,8 @@
 
             tooltip.classList.remove('hidden');
 
-            // Posicionar evitando salirse de la pantalla
             const rect = anchorEl.getBoundingClientRect();
-            const ttWidth = 288; // w-72
+            const ttWidth = 288;
             const ttHeight = tooltip.offsetHeight || 250;
 
             let left = rect.right + 10;
@@ -764,8 +918,9 @@
             if (currentTooltipId === null) return;
             const pos = positionsData.find(p => p.id === currentTooltipId);
             const st = normalizeStation(stationsData[String(currentTooltipId)]);
+            const areaName = getEffectiveArea(currentTooltipId);
             const summary = [
-                `Puesto #${pos.id} (${pos.area})`,
+                `Puesto #${pos.id} (${areaName})`,
                 `CPU: ${st.cpuSerial || 'N/A'} | IP: ${st.cpuIp || 'N/A'}`,
                 `Monitor 1: ${st.monitor1Serial || 'N/A'} | Monitor 2: ${st.monitor2Serial || 'N/A'}`,
                 `Elo: ${st.eloSerial || 'N/A'} | Bocinas: ${st.speakersSerial || 'N/A'}`
@@ -774,7 +929,7 @@
             navigator.clipboard?.writeText(summary).then(() => {
                 showToast(`Ficha del puesto #${pos.id} copiada`);
             }).catch(() => {
-                showToast("No se pudo copiar al portapapeles");
+                showToast("No se pudo copiar al portapapeles", true);
             });
         }
 
@@ -827,6 +982,7 @@
                 const st = normalizeStation(stationsData[String(pos.id)]);
                 const filled = getFilledCount(st);
                 const hasAny = filled > 0;
+                const areaName = getEffectiveArea(pos.id);
 
                 if (filter === 'registered' && !hasAny) return false;
                 if (filter === 'complete' && filled !== 6) return false;
@@ -835,7 +991,7 @@
                 if (!query) return true;
                 return (
                     String(pos.id).includes(query) ||
-                    pos.area.toLowerCase().includes(query) ||
+                    areaName.toLowerCase().includes(query) ||
                     st.cpuSerial.toLowerCase().includes(query) ||
                     st.cpuIp.toLowerCase().includes(query) ||
                     st.monitor1Serial.toLowerCase().includes(query) ||
@@ -853,6 +1009,8 @@
             filtered.forEach(pos => {
                 const st = normalizeStation(stationsData[String(pos.id)]);
                 const filled = getFilledCount(st);
+                const areaName = getEffectiveArea(pos.id);
+                const isAreaEdited = Boolean(customAreas[String(pos.id)] && customAreas[String(pos.id)] !== pos.area);
 
                 let badgeClass = 'bg-orange-100 text-orange-700';
                 let statusLabel = 'Sin registro';
@@ -878,7 +1036,9 @@
                             ${pos.id}
                         </span>
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-slate-700 truncate">Puesto #${pos.id} <span class="font-normal text-slate-400">· ${pos.area}</span></div>
+                            <div class="text-xs font-bold text-slate-700 truncate">
+                                Puesto #${pos.id} <span class="font-normal ${isAreaEdited ? 'text-blue-600 font-medium' : 'text-slate-400'}">· ${areaName}</span>
+                            </div>
                             <div class="text-[11px] font-mono ${filled > 0 ? 'text-slate-700' : 'text-slate-400 italic'} truncate">
                                 ${detailLine}
                             </div>
@@ -900,7 +1060,7 @@
         }
 
         // =========================================================================
-        // 5. MODAL DE CAPTURA POR PUESTO
+        // 5. MODAL DE CAPTURA POR PUESTO (INCLUYE EDICIÓN DE ÁREA)
         // =========================================================================
         function openModal(id) {
             const pos = positionsData.find(p => p.id === id);
@@ -909,9 +1069,18 @@
             currentEditingId = id;
             const st = normalizeStation(stationsData[String(id)]);
             const filled = getFilledCount(st);
+            const effectiveArea = getEffectiveArea(id);
 
             document.getElementById('modal-pos-title').textContent = pos.id;
-            document.getElementById('modal-area-title').textContent = pos.area;
+            document.getElementById('modal-area-title').textContent = effectiveArea;
+            document.getElementById('station-area-input').value = effectiveArea;
+
+            const restoreBtn = document.getElementById('restore-area-btn');
+            if (effectiveArea !== pos.area) {
+                restoreBtn.classList.remove('hidden');
+            } else {
+                restoreBtn.classList.add('hidden');
+            }
 
             const badge = document.getElementById('modal-badge');
             badge.textContent = String(pos.id).padStart(2, '0');
@@ -937,6 +1106,15 @@
                 cpuInput.focus();
                 cpuInput.select();
             }, 80);
+        }
+
+        function restoreDefaultArea() {
+            if (currentEditingId === null) return;
+            const pos = positionsData.find(p => p.id === currentEditingId);
+            if (!pos) return;
+            document.getElementById('station-area-input').value = pos.area;
+            document.getElementById('modal-area-title').textContent = pos.area;
+            document.getElementById('restore-area-btn').classList.add('hidden');
         }
 
         function closeModal() {
@@ -967,6 +1145,16 @@
             if (event) event.preventDefault();
             if (currentEditingId === null) return;
 
+            const pos = positionsData.find(p => p.id === currentEditingId);
+            const rawArea = document.getElementById('station-area-input').value.trim();
+            const finalArea = rawArea || (pos ? pos.area : "");
+
+            if (pos && finalArea !== pos.area) {
+                customAreas[String(currentEditingId)] = finalArea;
+            } else {
+                delete customAreas[String(currentEditingId)];
+            }
+
             const ipVal = document.getElementById('cpu-ip-input').value.trim();
             if (!isValidIPv4(ipVal)) {
                 showToast("Formato de IP inválido (ej. 192.168.1.50)", true);
@@ -985,13 +1173,14 @@
 
             if (hasAnyStationData(stationObj)) {
                 stationsData[String(currentEditingId)] = stationObj;
-                showToast(`Puesto #${currentEditingId} guardado (${getFilledCount(stationObj)}/6)`);
+                showToast(`Puesto #${currentEditingId} (${finalArea}) guardado (${getFilledCount(stationObj)}/6)`);
             } else {
                 delete stationsData[String(currentEditingId)];
-                showToast(`Puesto #${currentEditingId} limpiado`);
+                showToast(`Puesto #${currentEditingId} (${finalArea}) actualizado`);
             }
 
-            persistStations();
+            persistAll();
+            populateAreasDatalist();
             renderMapNodes();
             renderSidebarList();
             updateCounters();
@@ -1041,10 +1230,11 @@
                 const st = normalizeStation(stationsData[String(pos.id)]);
                 const filled = getFilledCount(st);
                 const status = filled === 6 ? "Completo" : filled > 0 ? "Parcial" : "Pendiente";
+                const areaName = getEffectiveArea(pos.id);
 
                 rows.push([
                     pos.id,
-                    pos.area,
+                    areaName,
                     st.cpuSerial,
                     st.cpuIp,
                     st.monitor1Serial,
@@ -1071,7 +1261,8 @@
             const payload = {
                 sistema: "Cabina CPUs C5i | SeguriTech",
                 fechaExportacion: new Date().toISOString(),
-                puestos: stationsData
+                puestos: stationsData,
+                areasPersonalizadas: customAreas
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
@@ -1099,7 +1290,18 @@
                         if (hasAnyStationData(norm)) imported[String(k)] = norm;
                     });
                     stationsData = imported;
-                    persistStations();
+
+                    const importedAreas = {};
+                    if (parsed.areasPersonalizadas && typeof parsed.areasPersonalizadas === "object") {
+                        Object.keys(parsed.areasPersonalizadas).forEach(k => {
+                            const val = String(parsed.areasPersonalizadas[k] || "").trim();
+                            if (val) importedAreas[String(k)] = val;
+                        });
+                    }
+                    customAreas = importedAreas;
+
+                    persistAll();
+                    populateAreasDatalist();
                     renderMapNodes();
                     renderSidebarList();
                     updateCounters();
@@ -1113,9 +1315,11 @@
         }
 
         function clearAllData() {
-            if (!confirm("¿Seguro que deseas borrar todos los registros de los 141 puestos?")) return;
+            if (!confirm("¿Seguro que deseas borrar todos los registros de equipos y áreas editadas de los 141 puestos?")) return;
             stationsData = {};
-            persistStations();
+            customAreas = {};
+            persistAll();
+            populateAreasDatalist();
             renderMapNodes();
             renderSidebarList();
             updateCounters();
